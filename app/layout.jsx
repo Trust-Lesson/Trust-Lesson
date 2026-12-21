@@ -3,6 +3,7 @@ import "./globals.css";
 import { AuthProvider } from "../src/context/AuthContext";
 import Navbar from "../src/components/Navbar";
 import FloatingNetworkSwitch from "../src/components/FloatingNetworkSwitch";
+import WebGLBackground from "../src/components/WebGLBackground";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -54,7 +55,8 @@ export default function RootLayout({ children }) {
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Trust Lesson" />
       </head>
-      <body className="min-h-screen flex flex-col font-sans bg-slate-50 text-slate-900 antialiased selection:bg-purple-600 selection:text-white">
+      <body className="min-h-screen flex flex-col font-sans bg-transparent text-slate-900 antialiased selection:bg-purple-600 selection:text-white">
+        <WebGLBackground />
         <AuthProvider>
           <Navbar />
           <main className="flex-1">{children}</main>

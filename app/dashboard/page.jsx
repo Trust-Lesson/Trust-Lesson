@@ -98,7 +98,7 @@ export default function DashboardPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-24">
+      <div className="min-h-screen bg-transparent flex items-center justify-center p-4 pt-24">
         <div className="bg-white rounded-3xl p-8 text-center max-w-sm shadow-xl border border-slate-200 flex flex-col items-center">
           <div className="w-10 h-10 border-3 border-purple-600 border-t-transparent rounded-full animate-spin mb-4" />
           <h2 className="text-slate-900 font-bold text-base mb-1">Restoring Session</h2>
@@ -112,7 +112,7 @@ export default function DashboardPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-24">
+      <div className="min-h-screen bg-transparent flex items-center justify-center p-4 pt-24">
         <div className="bg-white rounded-3xl p-8 text-center max-w-sm shadow-xl border border-slate-200">
           <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center mx-auto mb-4">
             <Lock size={26} />
@@ -142,7 +142,7 @@ export default function DashboardPage() {
   if (isAdmin) {
     const currentMode = activeRole || "admin";
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col pt-16 sm:pt-20">
+      <div className="min-h-screen bg-transparent flex flex-col pt-16 sm:pt-20">
         {/* View based on active role */}
         {currentMode === "mentor" ? (
           <div className="pt-6 pb-12 px-3 sm:px-6 flex-1 w-full max-w-6xl mx-auto animate-fadeInUp">
@@ -165,7 +165,7 @@ export default function DashboardPage() {
   const currentMode = activeRole || (isMentor ? "mentor" : "student");
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-transparent flex flex-col">
       <div className="pt-24 sm:pt-28 pb-12 px-3 sm:px-6 flex-1">
         <div className="max-w-6xl mx-auto animate-fadeInUp">
           {currentMode === "mentor" ? (
@@ -2585,41 +2585,28 @@ function MentorDashboardView({ user }) {
   const isWalletLocked = Boolean(stats.walletLocked || user?.walletLocked);
 
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-8 border-2 border-purple-100/90 shadow-sm flex flex-col gap-6 relative overflow-hidden">
-      {/* ── Background Watercolor Wave Decoration (Same as Course & Admin Page) ── */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-gradient-to-b from-purple-200/35 via-purple-100/15 to-transparent rounded-[100%] blur-3xl" />
-        <div className="absolute top-10 -left-20 w-72 h-72 bg-purple-300/15 rounded-full blur-3xl" />
-        <div className="absolute top-10 -right-20 w-72 h-72 bg-indigo-300/15 rounded-full blur-3xl" />
-      </div>
+    <div className="bg-white/85 backdrop-blur-xl rounded-3xl p-4 sm:p-6 border border-purple-100/80 shadow-sm flex flex-col gap-5 relative overflow-hidden">
+      {/* ── Simplified Mascot Hero Banner ── */}
+      <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#4c1d95] p-5 sm:p-7 text-white shadow-md">
+        <img
+          src="/dashboard-bg.jpg"
+          alt="Trust Lesson Dashboard"
+          className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none opacity-85"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#1e1b4b]/95 via-[#1e1b4b]/75 to-transparent pointer-events-none" />
 
-      {/* ── Top Bar Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-gray-200 relative z-10">
-        <div className="flex items-center gap-4">
-          {/* Avatar with Verified Green Border & Checkmark Badge */}
-          <div className="relative shrink-0 flex items-center justify-center">
-            <Avatar className="w-14 h-14 rounded-full border-2 border-emerald-500 ring-2 ring-emerald-400/50 shadow-xs shrink-0 overflow-hidden">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="flex items-center gap-4">
+            <Avatar className="w-14 h-14 rounded-full border-2 border-purple-300/80 shadow-sm shrink-0 overflow-hidden">
               {user.avatarUrl ? (
                 <img src={user.avatarUrl} alt={user.name} width={56} height={56} fetchPriority="high" decoding="async" className="w-full h-full object-cover rounded-full" />
               ) : (
                 <img src="/mentor-profile.webp" alt={user.name || "Mentor"} width={56} height={56} fetchPriority="high" decoding="async" className="w-full h-full object-cover rounded-full" />
               )}
             </Avatar>
-            <div
-              className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center border-2 border-white shadow-xs"
-              title="Verified Mentor"
-            >
-              <CheckCircle2 size={13} className="fill-emerald-500 text-white" />
-            </div>
-          </div>
 
-          <div className="flex flex-col justify-center">
-            {/* Badges: Max 3, white bg, rounded-full, subtle borders */}
-            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span className="px-3 py-0.5 rounded-full bg-white text-gray-700 border border-gray-200 font-semibold text-xs flex items-center gap-1 shadow-2xs">
-                <Sparkles size={11} className="text-gray-400" /> Level: {stats.mentorLevel}
-              </span>
-              {stats.isVerified || stats.stakeAmount >= 100 ? (
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
                 <button
                   type="button"
                   onClick={() => {
@@ -2627,81 +2614,44 @@ function MentorDashboardView({ user }) {
                     setShowStakeModal(true);
                     fetchMentorWalletBalance().catch(() => {});
                   }}
-                  className="px-3 py-0.5 rounded-full bg-white text-gray-800 border border-gray-200 font-semibold text-xs flex items-center gap-1.5 shadow-2xs hover:border-gray-300 transition-colors cursor-pointer"
+                  className="px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-[11px] inline-flex items-center gap-1.5 backdrop-blur-sm transition-colors cursor-pointer"
                   title="Collateral Vault"
                 >
-                  <ShieldCheck size={12} className="text-purple-600" />
-                  <span>Verified Mentor (${stats.stakeAmount} USDC Staked)</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStakeActionTab("deposit");
-                    setShowStakeModal(true);
-                    fetchMentorWalletBalance().catch(() => {});
-                  }}
-                  className="px-3 py-0.5 rounded-full bg-white text-gray-700 border border-gray-200 font-semibold text-xs flex items-center gap-1.5 shadow-2xs hover:border-gray-300 transition-colors cursor-pointer"
-                  title="Stake USDC to Verify"
-                >
-                  <AlertCircle size={12} className="text-amber-500" />
-                  <span>Unverified (${stats.stakeAmount || 0}/100 USDC Staked)</span>
-                </button>
-              )}
-              {isWalletLocked ? (
-                <span className="px-3 py-0.5 rounded-full bg-white text-gray-700 border border-gray-200 font-semibold text-xs flex items-center gap-1 shadow-2xs">
-                  <Lock size={11} className="text-gray-400" /> Wallet: Locked
-                </span>
-              ) : (
-                <span className="px-3 py-0.5 rounded-full bg-white text-gray-700 border border-gray-200 font-semibold text-xs flex items-center gap-1 shadow-2xs">
-                  <Unlock size={11} className="text-gray-400" /> Wallet: Setup Pending
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-slate-950 font-black text-2xl sm:text-3xl tracking-tight flex items-center gap-2">
-                <span>{user.name}</span>
-                {stats.isVerified || stats.stakeAmount >= 100 ? (
-                  <CheckCircle2 size={20} className="fill-emerald-500 text-white" />
-                ) : (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                    Unverified
+                  <ShieldCheck size={12} className="text-purple-200" />
+                  <span>
+                    {stats.isVerified || stats.stakeAmount >= 100
+                      ? `Verified Mentor · Level ${stats.mentorLevel}`
+                      : `Stake to Verify (${stats.stakeAmount || 0}/100 USDC)`}
                   </span>
-                )}
-              </h1>
-              {user.nickname && (
-                <span className="text-purple-600 text-sm font-semibold bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200 font-mono">
-                  @{user.nickname.replace(/^@/, "")}
-                </span>
-              )}
-            </div>
+                </button>
+              </div>
 
-            <div className="text-gray-500 text-xs sm:text-sm mt-1 flex items-center gap-2 flex-wrap">
-              <span>{user.domain || "Smart Contract & Web3 Architecture"}</span>
-              <span className="text-gray-300">•</span>
-              <Link
-                href={`/mentor/${encodeURIComponent(user.id || user.name || "me")}`}
-                className="text-purple-600 hover:text-purple-700 underline underline-offset-4 text-xs font-medium inline-flex items-center gap-1 transition-colors"
-                title="View your public mentor profile page"
-              >
-                <span>View Public Profile</span>
-                <ExternalLink size={11} />
-              </Link>
+              <h1 className="text-white font-black text-xl sm:text-2xl tracking-tight truncate">
+                {user.name}
+              </h1>
+
+              <div className="text-purple-200 text-xs mt-0.5 flex items-center gap-2 flex-wrap">
+                <span className="truncate">{user.domain || "Web3 & Smart Contract Mentorship"}</span>
+                <span className="text-purple-400">·</span>
+                <Link
+                  href={`/mentor/${encodeURIComponent(user.id || user.name || "me")}`}
+                  className="text-white hover:text-purple-200 underline underline-offset-4 font-semibold inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>Public Profile</span>
+                  <ExternalLink size={11} />
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Header Action Buttons — Primary CTA + Secondary Outline */}
-        <div className="flex items-center gap-3 flex-wrap self-end sm:self-center ml-auto justify-end shrink-0">
-          {/* PRIMARY CTA: Create New Gig */}
-          <Link
-            href="/dashboard/gigs/create"
-            className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold text-xs shadow-md shadow-purple-600/25 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
-          >
-            <PlusCircle size={15} />
-            <span>Create New Gig</span>
-          </Link>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Link
+              href="/dashboard/gigs/create"
+              className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-white hover:bg-purple-50 text-purple-900 font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+            >
+              <PlusCircle size={15} />
+              <span>Create New Gig</span>
+            </Link>
 
           {/* SECONDARY OUTLINE: Collateral Vault */}
           {!(stats.isVerified || stats.stakeAmount >= 100) ? (
@@ -2712,9 +2662,9 @@ function MentorDashboardView({ user }) {
                 setShowStakeModal(true);
                 fetchMentorWalletBalance().catch(() => {});
               }}
-              className="px-4 py-2.5 rounded-2xl bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-semibold text-xs shadow-2xs transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-sm font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
             >
-              <ShieldCheck size={14} className="text-gray-400" />
+              <ShieldCheck size={14} className="text-purple-200" />
               <span>Stake 100 USDC to Verify</span>
             </button>
           ) : (
@@ -2725,12 +2675,13 @@ function MentorDashboardView({ user }) {
                 setShowStakeModal(true);
                 fetchMentorWalletBalance().catch(() => {});
               }}
-              className="px-4 py-2.5 rounded-2xl bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-semibold text-xs shadow-2xs transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-sm font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
             >
-              <Coins size={14} className="text-gray-400" />
+              <Coins size={14} className="text-purple-200" />
               <span>Collateral Vault ({stats.stakeAmount} USDC)</span>
             </button>
           )}
+          </div>
         </div>
       </div>
 
@@ -2839,46 +2790,46 @@ function MentorDashboardView({ user }) {
         {/* ══════════════════════════════════════════════════════ */}
         <TabsContent value="overview" className="space-y-8 pt-4">
           {/* Real Metrics Cards directly in section container with no redundant wrapper */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
-            {/* Card 1: 30-Day Earnings (Hero Highlight with Purple Accent Icon) */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-2xs hover:border-gray-300 transition-all flex flex-col justify-between">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3">
-                <TrendingUp size={20} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 mb-6">
+            {/* Card 1: 30-Day Earnings */}
+            <div className="bg-white border border-purple-100 rounded-2xl p-4 sm:p-5 shadow-2xs hover:border-purple-300 transition-all flex flex-col justify-between">
+              <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mb-2.5">
+                <TrendingUp size={18} />
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wide text-gray-500 font-semibold">30-Day Earnings</p>
-                <p className="text-slate-900 text-3xl font-bold mt-1 tracking-tight">
+                <p className="text-[11px] uppercase tracking-wide text-slate-500 font-bold">30-Day Earnings</p>
+                <p className="text-slate-950 text-xl sm:text-2xl font-black mt-1 tracking-tight">
                   ${Number(stats.monthlyEarnings || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} USDC
                 </p>
-                <p className="text-xs text-gray-400 mt-1">90% net escrow payout (10% protocol fee)</p>
+                <p className="text-[11px] text-purple-700 mt-1 font-medium">90% net escrow payout</p>
               </div>
             </div>
 
             {/* Card 2: In Escrow Pool */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-2xs hover:border-gray-300 transition-all flex flex-col justify-between">
-              <div className="w-10 h-10 rounded-xl bg-gray-50 text-gray-400 flex items-center justify-center mb-3">
-                <Lock size={20} />
+            <div className="bg-white border border-purple-100 rounded-2xl p-4 sm:p-5 shadow-2xs hover:border-purple-300 transition-all flex flex-col justify-between">
+              <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mb-2.5">
+                <Lock size={18} />
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wide text-gray-500 font-semibold">In Escrow Pool</p>
-                <p className="text-slate-900 text-3xl font-bold mt-1 tracking-tight">
+                <p className="text-[11px] uppercase tracking-wide text-slate-500 font-bold">In Escrow Pool</p>
+                <p className="text-slate-950 text-xl sm:text-2xl font-black mt-1 tracking-tight">
                   ${Number(stats.activeEscrow || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} USDC
                 </p>
-                <p className="text-xs text-gray-400 mt-1">{stats.pendingSessionsCount || 0} active milestones</p>
+                <p className="text-[11px] text-slate-500 mt-1">{stats.pendingSessionsCount || 0} active milestones</p>
               </div>
             </div>
 
             {/* Card 3: Reputation Score */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-2xs hover:border-gray-300 transition-all flex flex-col justify-between">
-              <div className="w-10 h-10 rounded-xl bg-gray-50 text-gray-400 flex items-center justify-center mb-3">
-                <Award size={20} />
+            <div className="bg-white border border-purple-100 rounded-2xl p-4 sm:p-5 shadow-2xs hover:border-purple-300 transition-all flex flex-col justify-between">
+              <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mb-2.5">
+                <Award size={18} />
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wide text-gray-500 font-semibold">Reputation Score</p>
-                <p className="text-slate-900 text-3xl font-bold mt-1 tracking-tight">
+                <p className="text-[11px] uppercase tracking-wide text-slate-500 font-bold">Reputation Score</p>
+                <p className="text-slate-950 text-xl sm:text-2xl font-black mt-1 tracking-tight">
                   {stats.reputationScore} / 100
                 </p>
-                <p className="text-xs text-gray-400 mt-1">{stats.completedSessionsCount} sessions completed</p>
+                <p className="text-[11px] text-slate-500 mt-1">{stats.completedSessionsCount} sessions completed</p>
               </div>
             </div>
 
@@ -5158,105 +5109,107 @@ function StudentDashboardView({ user }) {
     .reduce((sum, s) => sum + (Number(s.price) || 0), 0);
 
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/80 shadow-sm flex flex-col gap-6">
-      {/* Student Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
-        <div className="flex items-center gap-4">
-          <div className="relative group shrink-0">
-            <Avatar className="w-14 h-14 rounded-full ring-2 ring-purple-300 shadow-xs shrink-0 overflow-hidden">
-              {user.avatarUrl ? (
-                <img src={user.avatarUrl} alt={user.name} width={56} height={56} fetchPriority="high" decoding="async" className="w-full h-full object-cover rounded-full" />
-              ) : (
-                <AvatarFallback className="bg-gradient-to-tr from-indigo-500 to-purple-600 text-white font-extrabold text-xl">
-                  {user.name?.[0]?.toUpperCase() || "S"}
-                </AvatarFallback>
-              )}
-            </Avatar>
-            <label
-              htmlFor="student-avatar-quick-upload-header"
-              className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center cursor-pointer shadow-md border-2 border-white transition-transform active:scale-95"
-              title="Change Profile Photo"
-            >
-              <Camera size={12} />
-              <input
-                id="student-avatar-quick-upload-header"
-                type="file"
-                accept="image/*"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) {
-                    if (file.size > 3 * 1024 * 1024) {
-                      alert("Image file size should be under 3MB.");
-                      return;
-                    }
-                    const reader = new FileReader();
-                    reader.onload = async (uploadEvt) => {
-                      const base64 = uploadEvt.target?.result;
-                      if (base64) {
-                        updateUserProfile({ avatarUrl: base64 });
-                        try {
-                          await fetch("/api/mentor/profile", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                              userId: user?.id,
-                              email: user?.email,
-                              avatarUrl: base64,
-                            }),
-                          });
-                        } catch (err) {
-                          console.warn("Avatar save failed:", err);
-                        }
+    <div className="bg-white/85 backdrop-blur-xl rounded-3xl p-4 sm:p-6 border border-purple-100/80 shadow-sm flex flex-col gap-5">
+      {/* Simplified Student Mascot Hero Banner */}
+      <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#4c1d95] p-5 sm:p-7 text-white shadow-md">
+        <img
+          src="/dashboard-bg.jpg"
+          alt="Trust Lesson Student Dashboard"
+          className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none opacity-85"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#1e1b4b]/95 via-[#1e1b4b]/75 to-transparent pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="flex items-center gap-4">
+            <div className="relative group shrink-0">
+              <Avatar className="w-14 h-14 rounded-full ring-2 ring-purple-300/80 shadow-xs shrink-0 overflow-hidden">
+                {user.avatarUrl ? (
+                  <img src={user.avatarUrl} alt={user.name} width={56} height={56} fetchPriority="high" decoding="async" className="w-full h-full object-cover rounded-full" />
+                ) : (
+                  <AvatarFallback className="bg-purple-700 text-white font-extrabold text-xl">
+                    {user.name?.[0]?.toUpperCase() || "S"}
+                  </AvatarFallback>
+                )}
+              </Avatar>
+              <label
+                htmlFor="student-avatar-quick-upload-header"
+                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-purple-700 hover:bg-purple-800 text-white flex items-center justify-center cursor-pointer shadow-md border-2 border-white transition-transform active:scale-95"
+                title="Change Profile Photo"
+              >
+                <Camera size={12} />
+                <input
+                  id="student-avatar-quick-upload-header"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      if (file.size > 3 * 1024 * 1024) {
+                        alert("Image file size should be under 3MB.");
+                        return;
                       }
-                    };
-                    reader.readAsDataURL(file);
-                  }
-                }}
-                className="hidden"
-              />
-            </label>
-          </div>
-          <div>
-            <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className="px-3 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-bold text-xs flex items-center gap-1.5">
-                <GraduationCap size={13} className="text-purple-600" />
+                      const reader = new FileReader();
+                      reader.onload = async (uploadEvt) => {
+                        const base64 = uploadEvt.target?.result;
+                        if (base64) {
+                          updateUserProfile({ avatarUrl: base64 });
+                          try {
+                            await fetch("/api/mentor/profile", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                userId: user?.id,
+                                email: user?.email,
+                                avatarUrl: base64,
+                              }),
+                            });
+                          } catch (err) {
+                            console.warn("Avatar save failed:", err);
+                          }
+                        }
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                  className="hidden"
+                />
+              </label>
+            </div>
+            <div className="min-w-0">
+              <span className="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-purple-100 font-bold text-[11px] inline-flex items-center gap-1.5 mb-1 backdrop-blur-sm">
+                <GraduationCap size={12} />
                 <span>Student Workspace</span>
               </span>
-              {user.university && (
-                <span className="px-3 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-xs flex items-center gap-1">
-                  <GraduationCap size={12} /> {user.university}
-                </span>
-              )}
+              <h1 className="text-white font-black text-xl sm:text-2xl tracking-tight truncate">
+                Welcome back, {user.name}
+              </h1>
+              <p className="text-purple-200 text-xs mt-0.5">
+                Track your active learning milestones and escrow protection.
+              </p>
             </div>
-            <h1 className="text-slate-900 font-extrabold text-2xl sm:text-3xl">
-              Welcome back, {user.name}
-            </h1>
-            <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
-              Track your active learning milestones and escrow deposit protection.
-            </p>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
-          {(user?.role === "mentor" || user?.role === "MENTOR" || user?.roleType === "MENTOR") && (
-            <button
-              type="button"
-              onClick={() => switchRole("mentor")}
-              className="px-4 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs border border-purple-200 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
-              title="Return to your Mentor Workspace"
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+            {(user?.role === "mentor" || user?.role === "MENTOR" || user?.roleType === "MENTOR") && (
+              <button
+                type="button"
+                onClick={() => switchRole("mentor")}
+                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/25 backdrop-blur-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                title="Return to your Mentor Workspace"
+              >
+                <Briefcase size={14} />
+                <span>Mentor Workspace</span>
+              </button>
+            )}
+
+            <Link
+              href="/explore"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-white hover:bg-purple-50 text-purple-900 font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95 cursor-pointer"
             >
-              <Briefcase size={14} className="text-purple-600" />
-              <span>Mentor Workspace</span>
-            </button>
-          )}
-
-          <Link
-            href="/explore"
-            className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-all flex items-center gap-2 shadow-md shadow-purple-600/20 active:scale-95 cursor-pointer"
-          >
-            <span>Explore Mentors & Gigs</span>
-            <ArrowRight size={14} />
-          </Link>
+              <span>Explore Mentors & Gigs</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
         </div>
       </div>
 

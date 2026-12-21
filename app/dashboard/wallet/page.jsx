@@ -322,7 +322,7 @@ export default function DashboardWalletPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 pt-28 pb-16 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-transparent pt-28 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto animate-pulse space-y-6">
           <div className="h-10 w-64 bg-slate-200 rounded-2xl" />
           <div className="h-64 bg-slate-200 rounded-3xl" />
@@ -334,7 +334,7 @@ export default function DashboardWalletPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-50 pt-32 pb-16 px-4 text-center">
+      <div className="min-h-screen bg-transparent pt-32 pb-16 px-4 text-center">
         <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center mx-auto">
             <Wallet size={22} />
@@ -363,7 +363,7 @@ export default function DashboardWalletPage() {
 
   return (
     <>
-    <div className="min-h-screen bg-slate-50 pt-24 pb-20 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-transparent pt-24 pb-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto space-y-8">
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

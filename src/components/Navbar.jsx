@@ -197,36 +197,36 @@ export default function Navbar() {
   const isWhiteTheme = pathname === "/" || pathname === "/about";
   const isLightPage = !isWhiteTheme;
 
-  // Header background & border classes
+  // Header background & border classes — 3D Glassmorphic layer over WebGL
   const headerBgClass = isWhiteTheme
     ? isScrolled
-      ? "bg-slate-950/85 backdrop-blur-xl border-b border-purple-900/30 shadow-lg shadow-black/20"
-      : "bg-transparent backdrop-blur-sm border-b border-white/10"
+      ? "bg-slate-950/75 backdrop-blur-2xl border-b border-purple-500/20 shadow-[0_12px_36px_rgba(15,23,42,0.35)]"
+      : "bg-slate-950/20 backdrop-blur-md border-b border-white/10"
     : isScrolled
-    ? "bg-white/95 backdrop-blur-xl border-b border-purple-100/90 shadow-xs"
-    : "bg-white/85 backdrop-blur-md border-b border-purple-100/60";
+    ? "bg-white/75 backdrop-blur-2xl border-b border-purple-200/70 shadow-[0_8px_32px_rgba(76,29,149,0.08)]"
+    : "bg-white/60 backdrop-blur-xl border-b border-purple-100/50";
 
   // Logo source: crisp white on transparent dark hero, purple/dark logo on light pages
   const logoSrc = isWhiteTheme ? "/logo-full-white.webp" : "/logo-full.webp";
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-2.5 sm:py-3 ${headerBgClass}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-6">
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-2 sm:py-2.5 ${headerBgClass}`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-2 group shrink-0">
           <img
             src={logoSrc}
             alt="Trust Lesson"
-            width={168}
-            height={48}
+            width={156}
+            height={44}
             fetchPriority="high"
             decoding="async"
-            className="h-9 sm:h-11 md:h-12 w-auto object-contain transition-transform group-hover:scale-105"
+            className="h-8 sm:h-10 w-auto object-contain transition-transform group-hover:scale-105"
           />
         </Link>
 
         {/* Center Navigation Links */}
-        <nav className="hidden md:flex items-center gap-7">
+        <nav className="hidden md:flex items-center gap-5 lg:gap-6">
           {navLinks.map(({ to, label, tab }) => {
             const isActive =
               isAdmin && currentRole === "admin"
