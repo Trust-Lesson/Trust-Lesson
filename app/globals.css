@@ -21,8 +21,8 @@
   }
   html {
     scroll-behavior: smooth;
-    scrollbar-width: thin;
-    scrollbar-color: #8B5CF6 #F1F5F9;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
   body {
     font-family: var(--font-sans);

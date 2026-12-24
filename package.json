@@ -49,6 +49,7 @@
     "pusher-js": "^8.6.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-snowfall": "^2.4.0",
     "resend": "^6.32.1",
     "three": "^0.188.0",
     "viem": "^2.21.54",

@@ -14,6 +14,7 @@ import {
 import Reveal from "../src/components/Reveal";
 import { HeroMotionWrapper, HeroMotionItem, HeroInteractiveButton } from "../src/components/HeroMotion";
 import HeroVideoBackground from "../src/components/HeroVideoBackground";
+import LandingSnowfall from "../src/components/LandingSnowfall";
 import EcosystemLogos from "../src/components/EcosystemLogos";
 import CommunityFeedbacks from "../src/components/CommunityFeedbacks";
 import Footer from "../src/components/Footer";
@@ -52,6 +53,7 @@ const monsterCards = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white text-slate-900 overflow-hidden">
+      <LandingSnowfall />
       {/* HERO SECTION */}
       <section className="relative min-h-[88vh] md:min-h-screen flex flex-col justify-center pt-24 sm:pt-28 pb-12 sm:pb-16 px-5 sm:px-12 lg:px-16 overflow-hidden bg-[#0f0a24]">
         <HeroVideoBackground />
