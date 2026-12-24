@@ -85,7 +85,6 @@ export function ArbitrumIcon({ size = 16, className = "" }) {
 
 // Fallback aliases for backward compatibility
 export const UsdgIcon = UsdtIcon;
-export const IdrxIcon = UsdcIcon;
 
 export const CURRENCY_OPTIONS = [
   {
