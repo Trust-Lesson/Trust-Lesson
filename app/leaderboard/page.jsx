@@ -150,37 +150,39 @@ export default function LeaderboardPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-gray-50 text-gray-900">
-      {/* ── Full-Width Hero Section ── */}
-      <section className="relative w-full pt-32 pb-24 text-center px-6 overflow-hidden border-b border-gray-100 bg-white">
-        {/* Panoramic Background Image */}
+    <div className="min-h-screen flex flex-col justify-between bg-transparent text-slate-900">
+      {/* ── Full-Width White & Purple Hero Section ── */}
+      <section className="relative w-full pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-purple-100 bg-white">
+        {/* Generated White & Purple Leaderboard Banner */}
         <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none"
-          style={{ backgroundImage: "url('/leaderboard.webp')" }}
+          className="absolute inset-0 bg-cover bg-right bg-no-repeat pointer-events-none"
+          style={{ backgroundImage: "url('/leaderboard-bg.jpg')" }}
         />
-        <div className="absolute inset-0 bg-white/80 backdrop-blur-[1px] pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/25 md:w-[70%] pointer-events-none" />
+        <div className="md:hidden absolute inset-0 bg-white/80 pointer-events-none" />
 
-        <div className="relative z-10 max-w-4xl mx-auto">
-          <span className="inline-flex items-center gap-2 bg-violet-50 text-violet-700 text-xs sm:text-sm px-4 py-1.5 rounded-full mb-6 border border-violet-100 shadow-xs font-semibold">
-            <Trophy size={14} className="text-violet-600" />
-            The Protocol Leaderboard
-          </span>
+        <div className="relative z-10 max-w-7xl mx-auto">
+          <div className="max-w-2xl text-left">
+            <span className="inline-flex items-center gap-2 bg-purple-50 text-purple-700 text-xs sm:text-sm px-4 py-1.5 rounded-full mb-5 border border-purple-200 shadow-xs font-semibold">
+              <Trophy size={14} className="text-purple-700" />
+              <span>The Protocol Leaderboard</span>
+            </span>
 
-          <h1
-            className="font-extrabold tracking-tight text-gray-900 mb-6"
-            style={{
-              fontSize: "clamp(34px, 5vw, 56px)",
-              lineHeight: 1.1,
-            }}
-          >
-            Transparent On-Chain<br />Performance Leaderboard
-          </h1>
+            <h1
+              className="font-black tracking-tight text-slate-950 mb-4"
+              style={{
+                fontSize: "clamp(30px, 4.5vw, 52px)",
+                lineHeight: 1.1,
+              }}
+            >
+              Transparent On-Chain<br />
+              <span className="text-purple-700">Performance Leaderboard</span>
+            </h1>
 
-          <p
-            className="text-gray-500 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto font-normal"
-          >
-            On-chain performance rankings for mentors and students. Rankings are earned through verified teaching delivery and student ratings — economic stake acts as a safety collateral tier.
-          </p>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-xl font-normal">
+              On-chain performance rankings for mentors and learners. Rankings are earned through verified teaching delivery and ratings — economic stake acts as a safety collateral tier.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -227,123 +229,123 @@ export default function LeaderboardPage() {
                 <span className="text-xs text-gray-400 font-medium">Ranked by Protocol Score</span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-end">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
                 {(activeTab === "mentors" ? top3Mentors : top3Students).map((item, idx) => {
                   const isGold = idx === 0;
 
                   const borderClass = isGold
-                    ? "ring-2 ring-violet-400 bg-violet-50/30 shadow-md md:scale-[1.02]"
-                    : "ring-2 ring-violet-200 bg-white shadow-xs";
+                    ? "border-2 border-purple-500 bg-purple-50/40 shadow-md"
+                    : "border border-purple-200 bg-white shadow-xs";
 
                   const tagBg = isGold
-                    ? "bg-violet-600 text-white"
-                    : "bg-violet-50 text-violet-700 border border-violet-100";
+                    ? "bg-purple-700 text-white"
+                    : "bg-purple-50 text-purple-700 border border-purple-200";
 
                   return (
                     <Card
                       key={item.id}
-                      className={`p-5 relative overflow-hidden transition-all duration-200 ${borderClass}`}
+                      className={`p-5 relative overflow-hidden transition-all duration-200 flex flex-col justify-between ${borderClass}`}
                     >
                       {/* Top Rank Badge */}
                       <div className="flex items-start justify-between gap-3 mb-4">
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           <div className="relative shrink-0">
                             <Link href={`/mentor/${encodeURIComponent(item.id)}`} className="block group/avatar">
                               <img
                                 src={item.avatarUrl}
                                 alt={item.name}
-                                className={`w-14 h-14 rounded-full object-cover transition-all cursor-pointer ${
-                                  isGold ? "ring-2 ring-violet-400" : "ring-2 ring-violet-200"
+                                className={`w-12 h-12 rounded-full object-cover transition-all cursor-pointer ${
+                                  isGold ? "ring-2 ring-purple-500" : "ring-2 ring-purple-200"
                                 }`}
                               />
                               {item.isVerified && (
                                 <span
-                                  className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center border-2 border-white shadow-xs"
+                                  className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-purple-700 text-white flex items-center justify-center border-2 border-white shadow-xs"
                                   title="Verified"
                                 >
-                                  <CheckCircle2 className="w-3.5 h-3.5 fill-emerald-600 text-white" />
+                                  <CheckCircle2 className="w-3 h-3 text-white" />
                                 </span>
                               )}
                             </Link>
                           </div>
-                          <div>
+                          <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <Link
                                 href={`/mentor/${encodeURIComponent(item.id)}`}
-                                className="font-bold text-gray-900 text-base hover:text-violet-600 transition-colors cursor-pointer"
+                                className="font-bold text-slate-950 text-sm sm:text-base hover:text-purple-700 transition-colors cursor-pointer truncate"
                               >
                                 {item.name}
                               </Link>
                               {activeTab === "mentors" && item.role === "ADMIN" && (
-                                <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[10px] font-bold uppercase">
+                                <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold uppercase shrink-0">
                                   Admin
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs text-gray-500 font-normal line-clamp-1">
+                            <p className="text-xs text-slate-500 font-normal truncate">
                               {activeTab === "mentors" ? item.domain : item.university}
                             </p>
                           </div>
                         </div>
 
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${tagBg}`}>
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold shrink-0 whitespace-nowrap ${tagBg}`}>
                           <Medal className="w-3.5 h-3.5" />
-                          Rank #{item.rank}
+                          <span>#{item.rank}</span>
                         </span>
                       </div>
 
                       {/* Stats Grid inside Spotlight */}
-                      <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-100 text-xs">
+                      <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-purple-100 text-xs">
                         {activeTab === "mentors" ? (
                           <>
-                            <div className="bg-gray-50 rounded-xl p-2.5">
-                              <span className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider block">Staked Vault</span>
-                              <span className="font-bold text-emerald-600 text-sm tabular-nums">${item.stakeAmount} USDC</span>
+                            <div className="bg-white/90 border border-purple-100 rounded-xl p-2.5">
+                              <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider block">Staked Vault</span>
+                              <span className="font-bold text-purple-700 text-sm tabular-nums">${item.stakeAmount} USDC</span>
                             </div>
-                            <div className="bg-gray-50 rounded-xl p-2.5">
-                              <span className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider block">Rating & Sessions</span>
-                              <span className="font-bold text-gray-900 text-sm tabular-nums">
+                            <div className="bg-white/90 border border-purple-100 rounded-xl p-2.5">
+                              <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider block">Rating & Sessions</span>
+                              <span className="font-bold text-slate-900 text-sm tabular-nums">
                                 {item.rating !== null ? `${item.rating} (${item.sessionsCount})` : `New (${item.sessionsCount})`}
                               </span>
                             </div>
                           </>
                         ) : (
                           <>
-                            <div className="bg-gray-50 rounded-xl p-2.5">
-                              <span className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider block">Sessions</span>
-                              <span className="font-bold text-violet-600 text-sm tabular-nums">{item.sessionsCount} Done</span>
+                            <div className="bg-white/90 border border-purple-100 rounded-xl p-2.5">
+                              <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider block">Sessions</span>
+                              <span className="font-bold text-purple-700 text-sm tabular-nums">{item.sessionsCount} Done</span>
                             </div>
-                            <div className="bg-gray-50 rounded-xl p-2.5">
-                              <span className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider block">Credentials</span>
-                              <span className="font-bold text-gray-900 text-sm tabular-nums">{item.certificatesCount} Verified</span>
+                            <div className="bg-white/90 border border-purple-100 rounded-xl p-2.5">
+                              <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider block">Credentials</span>
+                              <span className="font-bold text-slate-900 text-sm tabular-nums">{item.certificatesCount} Verified</span>
                             </div>
                           </>
                         )}
                       </div>
 
                       {/* Footer Badge inside Spotlight */}
-                      <div className="mt-3.5 flex items-center justify-between">
+                      <div className="mt-3.5 flex items-center justify-between gap-2">
                         {activeTab === "mentors" ? (
                           item.isJurorEligible ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-700 bg-violet-50 px-2.5 py-0.5 rounded-full border border-violet-100">
-                              <Scale className="w-3 h-3 text-violet-600" />
-                              Council Juror Eligible
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
+                              <Scale className="w-3 h-3 text-purple-700" />
+                              Juror Eligible
                             </span>
                           ) : (
-                            <span className="text-[11px] text-gray-400 font-normal">
+                            <span className="text-[11px] text-slate-500 font-normal">
                               {item.stakeAmount >= 100 ? (item.sessionsCount < 5 ? "Need 5+ Sessions" : "Rating < 4.8") : "Need $100 Stake"}
                             </span>
                           )
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
+                            <CheckCircle2 className="w-3 h-3 text-purple-700" />
                             On-Chain Verified
                           </span>
                         )}
 
-                        <span className="text-xs font-semibold text-gray-500 tabular-nums flex items-center gap-1">
-                          <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
-                          Score: {item.score}
+                        <span className="text-xs font-bold text-slate-700 tabular-nums flex items-center gap-1 shrink-0">
+                          <TrendingUp className="w-3.5 h-3.5 text-purple-700" />
+                          <span>Score: {item.score}</span>
                         </span>
                       </div>
                     </Card>
@@ -355,64 +357,64 @@ export default function LeaderboardPage() {
 
 
           {/* ── Tabs & Search Filter ── */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-xs mb-8">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white/90 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-purple-100 shadow-xs mb-8">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               {/* Tab Buttons */}
-              <div className="inline-flex p-1 bg-gray-100 rounded-full">
+              <div className="grid grid-cols-2 sm:inline-flex p-1 bg-purple-50/80 border border-purple-100 rounded-2xl sm:rounded-full w-full sm:w-auto gap-1">
                 <button
                   onClick={() => {
                     setActiveTab("mentors");
                     setSearchQuery("");
                   }}
-                  className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 sm:py-2 rounded-xl sm:rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === "mentors"
-                      ? "bg-violet-50 text-violet-700 shadow-xs"
-                      : "text-gray-500 hover:text-gray-900"
+                      ? "bg-purple-700 text-white shadow-xs"
+                      : "text-slate-600 hover:text-purple-700"
                   }`}
                 >
-                  <ShieldCheck className="w-4 h-4 text-violet-600" />
-                  Top Mentors & Jurors ({data.mentors.length})
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <span>Mentors ({data.mentors.length})</span>
                 </button>
                 <button
                   onClick={() => {
                     setActiveTab("students");
                     setSearchQuery("");
                   }}
-                  className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 sm:py-2 rounded-xl sm:rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === "students"
-                      ? "bg-violet-50 text-violet-700 shadow-xs"
-                      : "text-gray-500 hover:text-gray-900"
+                      ? "bg-purple-700 text-white shadow-xs"
+                      : "text-slate-600 hover:text-purple-700"
                   }`}
                 >
-                  <GraduationCap className="w-4 h-4 text-violet-600" />
-                  Certified Learners ({data.students.length})
+                  <GraduationCap className="w-4 h-4 shrink-0" />
+                  <span>Learners ({data.students.length})</span>
                 </button>
               </div>
 
               {/* Search Input & Juror Filter Toggle */}
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 w-full lg:w-auto">
                 <div className="relative flex-1 sm:w-64">
-                  <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
-                    placeholder={activeTab === "mentors" ? "Search mentors, skills..." : "Search students..."}
+                    placeholder={activeTab === "mentors" ? "Search mentors, skills..." : "Search learners..."}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-full text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-200 focus:border-violet-600 focus:bg-white transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 sm:py-2 bg-slate-50 border border-purple-100 rounded-full text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-600 focus:bg-white transition-all"
                   />
                 </div>
 
                 {activeTab === "mentors" && (
                   <button
                     onClick={() => setFilterJurorOnly(!filterJurorOnly)}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-full text-xs font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                       filterJurorOnly
-                        ? "bg-violet-50 border-violet-200 text-violet-700 shadow-xs"
-                        : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                        ? "bg-purple-700 border-purple-700 text-white shadow-xs"
+                        : "bg-white border-purple-200 text-purple-700 hover:bg-purple-50"
                     }`}
                   >
-                    <Scale className="w-3.5 h-3.5 text-violet-600" />
-                    Jurors Only
+                    <Scale className="w-3.5 h-3.5" />
+                    <span>Jurors Only</span>
                   </button>
                 )}
               </div>

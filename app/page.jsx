@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Reveal from "../src/components/Reveal";
 import { HeroMotionWrapper, HeroMotionItem, HeroInteractiveButton } from "../src/components/HeroMotion";
+import HeroVideoBackground from "../src/components/HeroVideoBackground";
 import EcosystemLogos from "../src/components/EcosystemLogos";
 import CommunityFeedbacks from "../src/components/CommunityFeedbacks";
 import Footer from "../src/components/Footer";
@@ -52,66 +53,44 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white text-slate-900 overflow-hidden">
       {/* HERO SECTION */}
-      <section className="relative min-h-0 md:min-h-screen flex flex-col justify-start md:justify-center pt-20 sm:pt-24 md:pt-28 pb-4 sm:pb-8 md:pb-14 px-5 sm:px-12 lg:px-16 overflow-hidden bg-slate-950">
-        {/* Mobile Background Image: mobile-bg.webp */}
-        <div
-          className="block md:hidden absolute inset-0 bg-cover bg-top bg-no-repeat pointer-events-none"
-          style={{ backgroundImage: "url('/mobile-bg.webp')" }}
-        />
-
-        {/* Desktop Background Image: landing-page.webp */}
-        <div
-          className="hidden md:block absolute inset-0 bg-cover bg-center md:bg-right-top bg-no-repeat pointer-events-none"
-          style={{ backgroundImage: "url('/landing-page.webp')" }}
-        />
-
-        {/* Gradient Overlay for Mobile */}
-        <div className="block md:hidden absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/60 to-slate-950/90 pointer-events-none" />
-
-        {/* Gradient Overlay on Left to guarantee crisp text legibility (Desktop) */}
-        <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent lg:w-[62%] pointer-events-none" />
-        <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent h-40 bottom-0 top-auto pointer-events-none" />
+      <section className="relative min-h-[88vh] md:min-h-screen flex flex-col justify-center pt-24 sm:pt-28 pb-12 sm:pb-16 px-5 sm:px-12 lg:px-16 overflow-hidden bg-[#0f0a24]">
+        <HeroVideoBackground />
 
         {/* Hero Left Content */}
-        <HeroMotionWrapper className="relative z-10 max-w-xl lg:max-w-2xl pt-2 sm:pt-6 md:pt-10">
+        <HeroMotionWrapper className="relative z-10 max-w-xl lg:max-w-2xl">
           <HeroMotionItem delay={0.05}>
-            {/* Pill Badge: ★ Learn • Grow • Earn */}
-            <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white/95 text-xs font-semibold mb-4 sm:mb-6 shadow-sm">
-              <span className="text-amber-300">★</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/15 backdrop-blur-md border border-purple-300/25 text-purple-100 text-xs font-semibold mb-5 shadow-sm">
               <span>Learn</span>
-              <span className="text-white/40">•</span>
+              <span className="text-purple-300/50">·</span>
               <span>Grow</span>
-              <span className="text-white/40">•</span>
+              <span className="text-purple-300/50">·</span>
               <span>Earn</span>
             </div>
           </HeroMotionItem>
 
           <HeroMotionItem delay={0.15}>
-            {/* Main Headline */}
             <h1
-              className="font-extrabold tracking-tight text-white mb-4 sm:mb-6"
-              style={{ fontSize: "clamp(38px, 5.5vw, 72px)", lineHeight: 1.06 }}
+              className="font-extrabold tracking-tight text-white mb-4 sm:mb-5"
+              style={{ fontSize: "clamp(36px, 5.5vw, 68px)", lineHeight: 1.06 }}
             >
               Your Knowledge.<br />
-              <span className="text-indigo-400 drop-shadow-[0_0_25px_rgba(129,140,248,0.45)]">
+              <span className="text-purple-400 drop-shadow-[0_0_24px_rgba(167,139,250,0.45)]">
                 On-Chain.
               </span>
             </h1>
           </HeroMotionItem>
 
           <HeroMotionItem delay={0.25}>
-            {/* Descriptive Subheading */}
-            <p className="text-white/85 text-xs sm:text-base lg:text-lg leading-relaxed mb-6 sm:mb-8 max-w-lg font-normal">
-              A decentralized platform for booking mentors, tutors, and consultants with milestone-based escrow payments. On-chain reputation that is portable, permanent, and tamper-proof protecting both learners and knowledge providers.
+            <p className="text-purple-100/85 text-sm sm:text-base lg:text-lg leading-relaxed mb-7 max-w-lg font-normal">
+              Book verified mentors, study groups, and courses with gasless milestone escrow on Arbitrum. Portable on-chain credentials protect both learners and mentors.
             </p>
           </HeroMotionItem>
 
           <HeroMotionItem delay={0.35}>
-            {/* Call to action buttons with Framer Motion tap/hover interactions */}
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-8 sm:mb-12">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mb-8 sm:mb-10">
               <HeroInteractiveButton
                 href="/explore"
-                className="px-6 sm:px-7 py-3 sm:py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-base shadow-xl shadow-indigo-600/30 transition-colors flex items-center gap-2"
+                className="min-h-[46px] px-7 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm sm:text-base shadow-xl shadow-purple-700/30 transition-colors flex items-center justify-center gap-2"
                 isPrimary={true}
               >
                 <span>Get Started</span>
@@ -119,7 +98,7 @@ export default function LandingPage() {
               </HeroInteractiveButton>
               <HeroInteractiveButton
                 href="#monsters"
-                className="px-6 sm:px-7 py-3 sm:py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-base border border-white/20 backdrop-blur-md transition-colors"
+                className="min-h-[46px] px-7 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base border border-white/20 backdrop-blur-md transition-colors flex items-center justify-center"
               >
                 Learn More
               </HeroInteractiveButton>
