@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { Shield, Lock, CheckCircle2 } from "lucide-react";
+import EcosystemLogos from "./EcosystemLogos";
 
 export default function Footer() {
   return (
@@ -33,6 +34,10 @@ export default function Footer() {
                 <Lock size={11} className="text-indigo-400" />
                 <span>Non-Custodial</span>
               </span>
+            </div>
+
+            <div className="pt-2">
+              <EcosystemLogos />
             </div>
           </div>
 

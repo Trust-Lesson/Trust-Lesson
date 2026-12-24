@@ -15,7 +15,6 @@ import Reveal from "../src/components/Reveal";
 import { HeroMotionWrapper, HeroMotionItem, HeroInteractiveButton } from "../src/components/HeroMotion";
 import HeroVideoBackground from "../src/components/HeroVideoBackground";
 import LandingSnowfall from "../src/components/LandingSnowfall";
-import EcosystemLogos from "../src/components/EcosystemLogos";
 import CommunityFeedbacks from "../src/components/CommunityFeedbacks";
 import Footer from "../src/components/Footer";
 
@@ -104,13 +103,6 @@ export default function LandingPage() {
               >
                 Learn More
               </HeroInteractiveButton>
-            </div>
-          </HeroMotionItem>
-
-          {/* Bottom Ecosystem Badges (USDT, USDC, ARBITRUM) */}
-          <HeroMotionItem delay={0.45}>
-            <div className="pt-1 sm:pt-2">
-              <EcosystemLogos />
             </div>
           </HeroMotionItem>
         </HeroMotionWrapper>
