@@ -41,6 +41,7 @@ export default function ScheduleSessionPage() {
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [selectedSeat, setSelectedSeat] = useState(null);
   const [occupiedSeats, setOccupiedSeats] = useState([]);
+  const [wizardStep, setWizardStep] = useState(1); // 1: Date & Time, 2: Fullscreen 3D Seat & Platform, 3: Confirm & Agenda
   const [platform, setPlatform] = useState("GOOGLE_MEET");
   const [agenda, setAgenda] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -323,6 +324,30 @@ export default function ScheduleSessionPage() {
 
           {/* Main Scheduling Form */}
           <form onSubmit={handleScheduleSubmit} className="space-y-8">
+            {/* Step Progress Pills */}
+            <div className="flex items-center gap-2 text-xs font-bold flex-wrap">
+              {[
+                { num: 1, label: "1. Date & Time" },
+                { num: 2, label: "2. 3D Classroom Seat & Platform" },
+                { num: 3, label: "3. Confirm Booking" },
+              ].map((s) => (
+                <span
+                  key={s.num}
+                  className={`px-3.5 py-1.5 rounded-full border ${
+                    wizardStep === s.num
+                      ? "bg-purple-700 text-white border-purple-700"
+                      : wizardStep > s.num
+                      ? "bg-purple-50 text-purple-700 border-purple-200"
+                      : "bg-white text-slate-400 border-slate-200"
+                  }`}
+                >
+                  {s.label}
+                </span>
+              ))}
+            </div>
+
+            {wizardStep === 1 && (
+            <>
             {/* Step 1: Interactive Date Selector Calendar */}
             <Card className="p-6 sm:p-8 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -547,58 +572,160 @@ export default function ScheduleSessionPage() {
               </Card>
             )}
 
-            {/* Step 3: 3D Circular Classroom Seat Selection */}
-            <Card className="p-6 sm:p-8 space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-gray-100">
-                <div>
-                  <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-violet-600" />
-                    <span>3. Choose Your Seat in the 3D Classroom</span>
-                  </h2>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    Select an available seat around the mentor podium. Occupied seats cannot be double-booked for this time slot.
-                  </p>
+            {/* Next Step Button: Enter Full-Screen 3D Classroom */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 bg-white rounded-2xl border border-purple-100 shadow-xs">
+              <div className="text-xs text-slate-600">
+                {selectedSlot ? (
+                  <span>
+                    Selected slot:{" "}
+                    <strong className="text-slate-950">
+                      {new Date(selectedSlot.startAt).toLocaleString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </strong>
+                  </span>
+                ) : (
+                  <span>Select a date and time slot above to enter the 3D classroom.</span>
+                )}
+              </div>
+              <PrimaryButton
+                type="button"
+                disabled={!selectedSlot}
+                onClick={() => setWizardStep(2)}
+                className="w-full sm:w-auto px-7 py-3 text-xs"
+              >
+                <span>Next: Choose 3D Seat</span>
+                <ChevronRight size={14} />
+              </PrimaryButton>
+            </div>
+            </>
+            )}
+
+            {/* Step 2: Full-Screen 3D Circular Classroom + Seat + Google Meet/Zoom */}
+            {wizardStep === 2 && (
+              <div className="fixed inset-0 z-50 bg-slate-950 flex flex-col p-3 sm:p-5 gap-3 overflow-hidden">
+                {/* Full-Screen Top Bar */}
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-900/95 border border-purple-500/30 rounded-2xl px-4 py-3 text-white shrink-0">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => setWizardStep(1)}
+                      className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <ArrowLeft size={14} />
+                      <span>Change Date/Time</span>
+                    </button>
+                    <div className="text-xs">
+                      <span className="text-purple-300 font-semibold block text-[11px]">
+                        Mentor: {enrollment?.mentor?.name || "Mentor"}
+                      </span>
+                      <span className="font-bold text-white">
+                        {selectedSlot
+                          ? new Date(selectedSlot.startAt).toLocaleString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })
+                          : ""}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Platform Choice (Google Meet / Zoom) + Continue */}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="inline-flex p-1 rounded-xl bg-slate-800 border border-purple-500/30">
+                      {[
+                        { id: "GOOGLE_MEET", label: "Google Meet" },
+                        { id: "ZOOM", label: "Zoom" },
+                      ].map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => setPlatform(p.id)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                            platform === p.id
+                              ? "bg-purple-600 text-white shadow-xs"
+                              : "text-purple-200 hover:text-white"
+                          }`}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!selectedSeat || !platform}
+                      onClick={() => setWizardStep(3)}
+                      className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-45 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+                    >
+                      <span>
+                        {selectedSeat ? `Continue (Seat #${selectedSeat})` : "Select a Seat First"}
+                      </span>
+                      <ChevronRight size={14} />
+                    </button>
+                  </div>
                 </div>
+
+                {/* Full-Screen 3D Classroom Canvas */}
+                <Classroom3DSeatPicker
+                  fullscreen={true}
+                  occupiedSeats={occupiedSeats}
+                  selectedSeat={selectedSeat}
+                  onSelectSeat={setSelectedSeat}
+                  mentorName={enrollment?.mentor?.name || "Mentor"}
+                />
+              </div>
+            )}
+
+            {/* Step 3: Confirmation Summary & Agenda */}
+            {wizardStep === 3 && (
+            <>
+            <Card className="p-6 sm:p-8 space-y-6">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-gray-100">
+                <h3 className="font-bold text-gray-900 text-sm sm:text-base flex items-center gap-2">
+                  <Video size={18} className="text-violet-600" />
+                  <span>3. Review Booking & Agenda</span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setWizardStep(2)}
+                  className="text-xs font-bold text-purple-700 hover:underline cursor-pointer"
+                >
+                  Change 3D Seat / Platform
+                </button>
               </div>
 
-              <Classroom3DSeatPicker
-                occupiedSeats={occupiedSeats}
-                selectedSeat={selectedSeat}
-                onSelectSeat={setSelectedSeat}
-                mentorName={enrollment?.mentor?.name || "Mentor"}
-              />
-            </Card>
-
-            {/* Step 4: Platform & Agenda */}
-            <Card className="p-6 sm:p-8 space-y-6">
-              <h3 className="font-bold text-gray-900 text-sm sm:text-base flex items-center gap-2">
-                <Video size={18} className="text-violet-600" />
-                <span>3. Meeting Platform & Agenda</span>
-              </h3>
-
-              {/* Platform options */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {[
-                  { id: "GOOGLE_MEET", label: "Google Meet", desc: "Interactive browser meeting link" },
-                  { id: "ZOOM", label: "Zoom Meetings", desc: "Zoom audio/video meeting room" },
-                ].map((p) => (
-                  <button
-                    type="button"
-                    key={p.id}
-                    onClick={() => setPlatform(p.id)}
-                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between ${
-                      platform === p.id
-                        ? "bg-violet-50 border-violet-600 text-violet-950 shadow-xs"
-                        : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
-                    }`}
-                  >
-                    <div>
-                      <p className="font-semibold text-xs">{p.label}</p>
-                      <p className="text-[11px] text-gray-400 mt-0.5">{p.desc}</p>
-                    </div>
-                    {platform === p.id && <CheckCircle2 size={16} className="text-violet-600" />}
-                  </button>
-                ))}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div className="p-3.5 rounded-2xl bg-purple-50 border border-purple-100">
+                  <span className="text-slate-500 block text-[11px]">Date & Time</span>
+                  <strong className="text-slate-950 block mt-0.5">
+                    {selectedSlot
+                      ? new Date(selectedSlot.startAt).toLocaleString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })
+                      : "-"}
+                  </strong>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-purple-50 border border-purple-100">
+                  <span className="text-slate-500 block text-[11px]">3D Classroom Seat</span>
+                  <strong className="text-purple-800 block mt-0.5">
+                    Seat #{selectedSeat} · Booked
+                  </strong>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-purple-50 border border-purple-100">
+                  <span className="text-slate-500 block text-[11px]">Meeting Platform</span>
+                  <strong className="text-slate-950 block mt-0.5">
+                    {platform === "ZOOM" ? "Zoom Meetings" : "Google Meet"}
+                  </strong>
+                </div>
               </div>
 
               {/* Agenda Note */}
@@ -640,6 +767,8 @@ export default function ScheduleSessionPage() {
                 )}
               </PrimaryButton>
             </div>
+            </>
+            )}
           </form>
         </div>
       </main>
