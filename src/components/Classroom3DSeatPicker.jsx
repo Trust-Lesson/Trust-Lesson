@@ -195,22 +195,23 @@ export default function Classroom3DSeatPicker({
     scene.fog = new THREE.Fog(0xf3eee7, 16, 32);
     sceneRef.current = scene;
 
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 5.2, -8.0);
+    const camera = new THREE.PerspectiveCamera(58, width / height, 0.1, 100);
+    // Inside the amphitheater looking forward at all 3 curved rows, Mentor podium, and 3x2 blackboard
+    camera.position.set(0, 3.8, 6.2);
     cameraRef.current = camera;
 
-    // Restricted camera angles so user only views from curated angles inside the amphitheater
+    // Restricted camera angles strictly INSIDE the room
     controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.enablePan = false;
-    controls.target.set(0, 1.35, 3.2);
-    controls.minDistance = 5.5;
-    controls.maxDistance = 12.2;
-    controls.minPolarAngle = Math.PI / 6;
-    controls.maxPolarAngle = Math.PI / 2 - 0.16;
-    controls.minAzimuthAngle = -Math.PI / 3.2;
-    controls.maxAzimuthAngle = Math.PI / 3.2;
+    controls.target.set(0, 1.2, -3.5);
+    controls.minDistance = 4.0;
+    controls.maxDistance = 10.2;
+    controls.minPolarAngle = Math.PI / 5;
+    controls.maxPolarAngle = Math.PI / 2 - 0.1;
+    controls.minAzimuthAngle = -Math.PI / 3;
+    controls.maxAzimuthAngle = Math.PI / 3;
     controls.update();
     controlsRef.current = controls;
 
@@ -383,14 +384,14 @@ export default function Classroom3DSeatPicker({
   const setCameraPreset = (preset) => {
     if (!cameraRef.current || !controlsRef.current) return;
     if (preset === "left") {
-      cameraRef.current.position.set(-5.8, 4.6, -5.8);
-      controlsRef.current.target.set(0.5, 1.3, 3.0);
+      cameraRef.current.position.set(-4.2, 3.5, 4.8);
+      controlsRef.current.target.set(0.5, 1.2, -3.5);
     } else if (preset === "right") {
-      cameraRef.current.position.set(5.8, 4.6, -5.8);
-      controlsRef.current.target.set(-0.5, 1.3, 3.0);
+      cameraRef.current.position.set(4.2, 3.5, 4.8);
+      controlsRef.current.target.set(-0.5, 1.2, -3.5);
     } else {
-      cameraRef.current.position.set(0, 5.2, -8.0);
-      controlsRef.current.target.set(0, 1.35, 3.2);
+      cameraRef.current.position.set(0, 3.8, 6.2);
+      controlsRef.current.target.set(0, 1.2, -3.5);
     }
     controlsRef.current.update();
   };
