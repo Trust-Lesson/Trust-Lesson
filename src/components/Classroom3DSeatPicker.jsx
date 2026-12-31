@@ -190,7 +190,7 @@ export default function Classroom3DSeatPicker({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x1e1333);
+    scene.background = new THREE.Color(0xf5f3ff);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
@@ -390,14 +390,14 @@ export default function Classroom3DSeatPicker({
     <div className={fullscreen ? "flex-1 flex flex-col min-h-0 gap-3" : "space-y-4"}>
       {/* 3D Interactive Classroom Viewport */}
       <div
-        className={`relative overflow-hidden border border-purple-400/30 bg-[#1e1333] ${
+        className={`relative overflow-hidden border border-purple-200 bg-[#f5f3ff] shadow-xs ${
           fullscreen ? "flex-1 rounded-2xl min-h-[320px]" : "rounded-2xl"
         }`}
       >
         {/* Top Overlay Controls */}
         <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none flex-wrap">
-          <div className="px-3 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-purple-400/40 text-xs font-bold text-white shadow-xs pointer-events-auto flex items-center gap-2">
-            <Armchair size={14} className="text-purple-300" />
+          <div className="px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-md border border-purple-200 text-xs font-bold text-slate-900 shadow-xs pointer-events-auto flex items-center gap-2">
+            <Armchair size={14} className="text-purple-700" />
             <span>
               {selectedSeat
                 ? `Seat #${selectedSeat} · BOOKED`
@@ -409,7 +409,7 @@ export default function Classroom3DSeatPicker({
             <button
               type="button"
               onClick={() => setCameraPreset("overview")}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-purple-400/40 text-[11px] font-bold text-purple-100 shadow-xs flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-purple-200 text-[11px] font-bold text-purple-800 shadow-xs flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw size={12} />
               <span>Overview</span>
@@ -417,7 +417,7 @@ export default function Classroom3DSeatPicker({
             <button
               type="button"
               onClick={() => setCameraPreset("front")}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-purple-400/40 text-[11px] font-bold text-purple-100 shadow-xs flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-purple-200 text-[11px] font-bold text-purple-800 shadow-xs flex items-center gap-1 cursor-pointer"
             >
               <Eye size={12} />
               <span>Mentor View</span>
@@ -437,7 +437,7 @@ export default function Classroom3DSeatPicker({
         ) : (
           <div className={`relative w-full ${fullscreen ? "h-full min-h-[320px]" : "h-80 sm:h-96"}`}>
             {!modelLoaded && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#1e1333] text-purple-200 text-xs font-bold">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#f5f3ff] text-purple-800 text-xs font-bold">
                 <Loader2 size={20} className="animate-spin" />
                 <span>Loading 3D Wooden Amphitheater...</span>
               </div>
@@ -447,35 +447,35 @@ export default function Classroom3DSeatPicker({
         )}
 
         {/* Bottom Legend Bar */}
-        <div className="px-4 py-2 bg-slate-950/90 border-t border-purple-500/20 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-purple-100">
+        <div className="px-4 py-2 bg-white/95 border-t border-purple-100 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-700">
           <div className="flex items-center gap-4 flex-wrap">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-purple-700 inline-block" />
               Available
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-purple-100 border-2 border-purple-500 inline-block" />
+              <span className="w-3 h-3 rounded-sm bg-purple-100 border-2 border-purple-600 inline-block" />
               Your Seat (Booked)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-slate-600 inline-block" />
+              <span className="w-3 h-3 rounded-sm bg-slate-500 inline-block" />
               Occupied
             </span>
           </div>
-          <span className="text-[10px] text-purple-300/80">
+          <span className="text-[10px] text-slate-500">
             Drag to rotate · Scroll to zoom · Click chair to book
           </span>
         </div>
       </div>
 
       {/* Quick Seat Map Grid */}
-      <div className="p-3.5 rounded-2xl bg-slate-900/90 border border-purple-500/30 space-y-2 shrink-0">
-        <div className="flex items-center justify-between text-xs text-purple-100">
+      <div className="p-3.5 rounded-2xl bg-white border border-purple-200 space-y-2 shrink-0 shadow-xs">
+        <div className="flex items-center justify-between text-xs text-slate-900">
           <span className="font-bold">
             Seats ({TOTAL_SEATS - occupiedSet.size} / {TOTAL_SEATS} Available)
           </span>
           {selectedSeat && (
-            <span className="inline-flex items-center gap-1 font-bold text-purple-300">
+            <span className="inline-flex items-center gap-1 font-bold text-purple-700">
               <CheckCircle2 size={13} />
               Seat #{selectedSeat} Booked
             </span>
@@ -485,7 +485,7 @@ export default function Classroom3DSeatPicker({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {SEAT_ROWS.map((row) => (
             <div key={row.label} className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] font-semibold text-purple-300/70 w-12 shrink-0">
+              <span className="text-[10px] font-semibold text-slate-500 w-12 shrink-0">
                 {row.label}
               </span>
               <div className="flex flex-wrap gap-1">
@@ -500,10 +500,10 @@ export default function Classroom3DSeatPicker({
                       onClick={() => onSelectSeat && onSelectSeat(seatNum)}
                       className={`min-w-[34px] min-h-[30px] px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all ${
                         isOccupied
-                          ? "bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed line-through"
+                          ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed line-through"
                           : isSelected
-                          ? "bg-purple-500 text-white border border-white shadow-xs cursor-pointer"
-                          : "bg-purple-950/80 hover:bg-purple-800 text-purple-200 border border-purple-500/40 cursor-pointer"
+                          ? "bg-purple-700 text-white border border-purple-700 shadow-xs cursor-pointer"
+                          : "bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 cursor-pointer"
                       }`}
                     >
                       #{seatNum}
