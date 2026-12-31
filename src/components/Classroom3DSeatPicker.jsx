@@ -196,36 +196,43 @@ export default function Classroom3DSeatPicker({
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(58, width / height, 0.1, 100);
-    // Inside the amphitheater looking forward at all 3 curved rows, Mentor podium, and 3x2 blackboard
-    camera.position.set(0, 3.8, 6.2);
+    // Inside the enclosed wooden amphitheater, below the 4.75 ceiling
+    camera.position.set(0, 3.1, 6.2);
     cameraRef.current = camera;
 
-    // Restricted camera angles strictly INSIDE the room
+    // Restricted camera angles strictly INSIDE the enclosed room
     controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.enablePan = false;
-    controls.target.set(0, 1.2, -3.5);
+    controls.target.set(0, 1.3, -3.6);
     controls.minDistance = 4.0;
-    controls.maxDistance = 10.2;
-    controls.minPolarAngle = Math.PI / 5;
-    controls.maxPolarAngle = Math.PI / 2 - 0.1;
+    controls.maxDistance = 9.8;
+    controls.minPolarAngle = Math.PI / 3.6;
+    controls.maxPolarAngle = Math.PI / 2 - 0.08;
     controls.minAzimuthAngle = -Math.PI / 3;
     controls.maxAzimuthAngle = Math.PI / 3;
     controls.update();
     controlsRef.current = controls;
 
-    // Warm, balanced interior lighting
-    const hemi = new THREE.HemisphereLight(0xfffbeb, 0x5c3d24, 1.2);
+    // Bright warm interior lighting for enclosed ceiling amphitheater
+    const ambient = new THREE.AmbientLight(0xfffbeb, 0.95);
+    scene.add(ambient);
+
+    const hemi = new THREE.HemisphereLight(0xfffdf5, 0x7c5332, 1.35);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.85);
-    keyLight.position.set(4, 9, -5);
+    const keyLight = new THREE.PointLight(0xfff7ed, 42, 26, 1.4);
+    keyLight.position.set(0, 4.2, -3.0);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xf5f3ff, 0.65);
-    fillLight.position.set(-5, 4, 6);
-    scene.add(fillLight);
+    const fillLeft = new THREE.PointLight(0xfff3d6, 26, 22, 1.5);
+    fillLeft.position.set(-4.5, 4.0, 2.0);
+    scene.add(fillLeft);
+
+    const fillRight = new THREE.PointLight(0xfff3d6, 26, 22, 1.5);
+    fillRight.position.set(4.5, 4.0, 2.0);
+    scene.add(fillRight);
 
     const loader = new GLTFLoader();
     const raycaster = new THREE.Raycaster();
@@ -384,14 +391,14 @@ export default function Classroom3DSeatPicker({
   const setCameraPreset = (preset) => {
     if (!cameraRef.current || !controlsRef.current) return;
     if (preset === "left") {
-      cameraRef.current.position.set(-4.2, 3.5, 4.8);
-      controlsRef.current.target.set(0.5, 1.2, -3.5);
+      cameraRef.current.position.set(-4.2, 3.0, 4.6);
+      controlsRef.current.target.set(0.5, 1.3, -3.6);
     } else if (preset === "right") {
-      cameraRef.current.position.set(4.2, 3.5, 4.8);
-      controlsRef.current.target.set(-0.5, 1.2, -3.5);
+      cameraRef.current.position.set(4.2, 3.0, 4.6);
+      controlsRef.current.target.set(-0.5, 1.3, -3.6);
     } else {
-      cameraRef.current.position.set(0, 3.8, 6.2);
-      controlsRef.current.target.set(0, 1.2, -3.5);
+      cameraRef.current.position.set(0, 3.1, 6.2);
+      controlsRef.current.target.set(0, 1.3, -3.6);
     }
     controlsRef.current.update();
   };
