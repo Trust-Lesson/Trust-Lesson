@@ -21,6 +21,7 @@ import {
   Layers,
 } from "lucide-react";
 import Footer from "@/src/components/Footer";
+import Classroom3DSeatPicker from "@/src/components/Classroom3DSeatPicker";
 import { Card, PrimaryButton } from "@/src/components/ui/DesignTokens";
 
 export default function ScheduleSessionPage() {
@@ -38,6 +39,8 @@ export default function ScheduleSessionPage() {
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedSlot, setSelectedSlot] = useState(null);
+  const [selectedSeat, setSelectedSeat] = useState(null);
+  const [occupiedSeats, setOccupiedSeats] = useState([]);
   const [platform, setPlatform] = useState("GOOGLE_MEET");
   const [agenda, setAgenda] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -136,12 +139,49 @@ export default function ScheduleSessionPage() {
   }, [enrollmentData]);
 
   // Handle Form Submit
+  // Fetch occupied 3D classroom seats whenever selectedSlot changes
+  useEffect(() => {
+    let active = true;
+    async function loadOccupied() {
+      const mId = enrollmentData?.enrollment?.mentorId;
+      if (!mId || !selectedSlot?.startAt || !selectedSlot?.endAt) {
+        if (active) setOccupiedSeats([]);
+        return;
+      }
+      try {
+        const qs = new URLSearchParams({
+          mentorId: mId,
+          startAt: selectedSlot.startAt,
+          endAt: selectedSlot.endAt,
+        });
+        const res = await apiFetch(`/meetings/occupied-seats?${qs.toString()}`);
+        if (active && Array.isArray(res?.occupiedSeats)) {
+          setOccupiedSeats(res.occupiedSeats);
+          if (selectedSeat && res.occupiedSeats.includes(selectedSeat)) {
+            setSelectedSeat(null);
+          }
+        }
+      } catch {
+        if (active) setOccupiedSeats([]);
+      }
+    }
+    loadOccupied();
+    return () => {
+      active = false;
+    };
+  }, [selectedSlot, enrollmentData?.enrollment?.mentorId]);
+
   const handleScheduleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError("");
 
     if (!selectedSlot) {
       setSubmitError("Please choose a time slot for your session.");
+      return;
+    }
+
+    if (!selectedSeat) {
+      setSubmitError("Please select an available seat in the 3D circular classroom.");
       return;
     }
 
@@ -157,6 +197,7 @@ export default function ScheduleSessionPage() {
         body: JSON.stringify({
           startAt: selectedSlot.startAt,
           endAt: selectedSlot.endAt,
+          seatNumber: selectedSeat,
           platform,
           agenda: agenda.trim() || null,
         }),
@@ -506,7 +547,29 @@ export default function ScheduleSessionPage() {
               </Card>
             )}
 
-            {/* Step 3: Platform & Agenda */}
+            {/* Step 3: 3D Circular Classroom Seat Selection */}
+            <Card className="p-6 sm:p-8 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-gray-100">
+                <div>
+                  <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-violet-600" />
+                    <span>3. Choose Your Seat in the 3D Classroom</span>
+                  </h2>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Select an available seat around the mentor podium. Occupied seats cannot be double-booked for this time slot.
+                  </p>
+                </div>
+              </div>
+
+              <Classroom3DSeatPicker
+                occupiedSeats={occupiedSeats}
+                selectedSeat={selectedSeat}
+                onSelectSeat={setSelectedSeat}
+                mentorName={enrollment?.mentor?.name || "Mentor"}
+              />
+            </Card>
+
+            {/* Step 4: Platform & Agenda */}
             <Card className="p-6 sm:p-8 space-y-6">
               <h3 className="font-bold text-gray-900 text-sm sm:text-base flex items-center gap-2">
                 <Video size={18} className="text-violet-600" />
@@ -561,7 +624,7 @@ export default function ScheduleSessionPage() {
 
               <PrimaryButton
                 type="submit"
-                disabled={isSubmitting || !selectedSlot}
+                disabled={isSubmitting || !selectedSlot || !selectedSeat}
                 className="w-full sm:w-auto px-8 py-3 text-xs"
               >
                 {isSubmitting ? (

@@ -5744,12 +5744,45 @@ app.get("/mentors/:id/slots", async (c) => {
   }
 });
 
+/** GET /api/meetings/occupied-seats — List occupied 3D classroom seat numbers for a mentor & time slot */
+app.get("/meetings/occupied-seats", authMiddleware, async (c) => {
+  const mentorId = c.req.query("mentorId");
+  const startAt = c.req.query("startAt");
+  const endAt = c.req.query("endAt");
+  if (!mentorId || !startAt || !endAt) {
+    return c.json({ occupiedSeats: [] });
+  }
+  const db = await getPrisma();
+  const startDate = new Date(startAt);
+  const endDate = new Date(endAt);
+  const activeMeetings = await db.meeting.findMany({
+    where: {
+      mentorId,
+      status: { in: ["PENDING", "ACCEPTED"] },
+      startAt: { lt: endDate },
+      endAt: { gt: startDate },
+    },
+    include: {
+      participants: {
+        where: { status: { not: "CANCELLED" }, seatNumber: { not: null } },
+        select: { seatNumber: true },
+      },
+    },
+  });
+  const occupiedSeats = Array.from(
+    new Set(
+      activeMeetings.flatMap((m) => m.participants.map((p) => p.seatNumber).filter(Boolean))
+    )
+  );
+  return c.json({ occupiedSeats });
+});
+
 /** POST /api/enrollments/:id/meetings — Learner requests a meeting (Section 5.2 race-safe transaction) */
 app.post("/enrollments/:id/meetings", authMiddleware, async (c) => {
   const enrollmentId = c.req.param("id");
   const jwtUser = c.get("user");
   const body = await c.req.json();
-  const { startAt, endAt, platform = "GOOGLE_MEET", agenda } = body;
+  const { startAt, endAt, platform = "GOOGLE_MEET", agenda, seatNumber } = body;
   const idempotencyKey = c.req.header("Idempotency-Key");
 
   if (!startAt || !endAt) {
@@ -5851,11 +5884,37 @@ app.post("/enrollments/:id/meetings", authMiddleware, async (c) => {
         },
       });
 
-      // 6. Create MeetingParticipant
+      // 6. Validate and reserve 3D classroom seat
+      const parsedSeat = seatNumber ? Number(seatNumber) : null;
+      if (!parsedSeat || parsedSeat < 1 || parsedSeat > 18) {
+        const err = new Error("Please select an available seat (#1-#18) in the 3D classroom.");
+        err.statusCode = 400;
+        throw err;
+      }
+
+      const seatConflict = await tx.meetingParticipant.findFirst({
+        where: {
+          seatNumber: parsedSeat,
+          status: { not: "CANCELLED" },
+          meeting: {
+            mentorId: enrollment.mentorId,
+            status: { in: ["PENDING", "ACCEPTED"] },
+            startAt: { lt: endDate },
+            endAt: { gt: startDate },
+          },
+        },
+      });
+      if (seatConflict) {
+        const err = new Error(`Seat #${parsedSeat} is already occupied for this time slot. Please choose another seat.`);
+        err.statusCode = 409;
+        throw err;
+      }
+
       await tx.meetingParticipant.create({
         data: {
           meetingId: newMeeting.id,
           enrollmentId: enrollment.id,
+          seatNumber: parsedSeat,
           status: "JOINED",
           quotaState: "RESERVED",
         },

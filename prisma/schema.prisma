@@ -397,6 +397,7 @@ model MeetingParticipant {
   id           String   @id @default(uuid())
   meetingId    String
   enrollmentId String
+  seatNumber   Int?
   status       String   @default("JOINED") // JOINED | WAITLIST | CANCELLED
   quotaState   String   @default("RESERVED") // RESERVED | USED | RELEASED | FORFEITED
   createdAt    DateTime @default(now())
