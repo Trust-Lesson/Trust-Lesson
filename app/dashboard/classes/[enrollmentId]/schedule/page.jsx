@@ -604,25 +604,35 @@ export default function ScheduleSessionPage() {
             </>
             )}
 
-            {/* Step 2: Full-Screen 3D Circular Classroom + Seat + Google Meet/Zoom */}
+            {/* Step 2: True Full-Screen Edge-to-Edge 3D Classroom (No Container Box) */}
             {wizardStep === 2 && (
-              <div className="fixed inset-0 z-50 bg-slate-50 flex flex-col p-3 sm:p-5 gap-3 overflow-hidden">
-                {/* Full-Screen Top Bar */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white border border-purple-200 rounded-2xl px-4 py-3 text-slate-900 shadow-xs shrink-0">
-                  <div className="flex items-center gap-3 flex-wrap">
+              <div className="fixed inset-0 z-50 w-screen h-screen overflow-hidden bg-[#f3eee7]">
+                {/* Full-Bleed 3D Classroom Canvas */}
+                <Classroom3DSeatPicker
+                  fullscreen={true}
+                  occupiedSeats={occupiedSeats}
+                  selectedSeat={selectedSeat}
+                  onSelectSeat={setSelectedSeat}
+                  mentorName={enrollment?.mentor?.name || "Mentor"}
+                />
+
+                {/* Minimal Floating Top HUD */}
+                <div className="fixed top-4 left-4 right-4 z-30 flex flex-wrap items-center justify-between gap-2.5 pointer-events-none">
+                  <div className="flex items-center gap-2 pointer-events-auto">
                     <button
                       type="button"
                       onClick={() => setWizardStep(1)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="px-3.5 py-2 rounded-full bg-white/90 hover:bg-white backdrop-blur-md text-stone-800 text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <ArrowLeft size={14} />
-                      <span>Change Date/Time</span>
+                      <span>Back</span>
                     </button>
-                    <div className="text-xs">
-                      <span className="text-purple-700 font-bold block text-[11px]">
-                        Mentor: {enrollment?.mentor?.name || "Mentor"}
+                    <div className="px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md shadow-sm text-xs hidden sm:flex items-center gap-2">
+                      <span className="font-bold text-purple-700">
+                        {enrollment?.mentor?.name || "Mentor"}
                       </span>
-                      <span className="font-bold text-slate-900">
+                      <span className="text-stone-300">·</span>
+                      <span className="font-semibold text-stone-700">
                         {selectedSlot
                           ? new Date(selectedSlot.startAt).toLocaleString("en-US", {
                               month: "short",
@@ -635,9 +645,9 @@ export default function ScheduleSessionPage() {
                     </div>
                   </div>
 
-                  {/* Platform Choice (Google Meet / Zoom) + Continue */}
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <div className="inline-flex p-1 rounded-xl bg-purple-50 border border-purple-200">
+                  {/* Floating Platform Choice (Google Meet / Zoom) + Continue */}
+                  <div className="flex items-center gap-2 pointer-events-auto flex-wrap">
+                    <div className="inline-flex p-1 rounded-full bg-white/90 backdrop-blur-md shadow-sm">
                       {[
                         { id: "GOOGLE_MEET", label: "Google Meet" },
                         { id: "ZOOM", label: "Zoom" },
@@ -646,10 +656,10 @@ export default function ScheduleSessionPage() {
                           key={p.id}
                           type="button"
                           onClick={() => setPlatform(p.id)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                             platform === p.id
-                              ? "bg-purple-700 text-white shadow-xs"
-                              : "text-slate-600 hover:text-purple-700"
+                              ? "bg-purple-700 text-white"
+                              : "text-stone-600 hover:text-purple-700"
                           }`}
                         >
                           {p.label}
@@ -661,24 +671,15 @@ export default function ScheduleSessionPage() {
                       type="button"
                       disabled={!selectedSeat || !platform}
                       onClick={() => setWizardStep(3)}
-                      className="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 disabled:opacity-45 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+                      className="px-4 py-2 rounded-full bg-purple-700 hover:bg-purple-800 disabled:opacity-45 text-white text-xs font-bold shadow-sm flex items-center gap-1 cursor-pointer transition-all"
                     >
                       <span>
-                        {selectedSeat ? `Continue (Seat #${selectedSeat})` : "Select a Seat First"}
+                        {selectedSeat ? `Continue (#${selectedSeat})` : "Select Seat"}
                       </span>
                       <ChevronRight size={14} />
                     </button>
                   </div>
                 </div>
-
-                {/* Full-Screen 3D Classroom Canvas */}
-                <Classroom3DSeatPicker
-                  fullscreen={true}
-                  occupiedSeats={occupiedSeats}
-                  selectedSeat={selectedSeat}
-                  onSelectSeat={setSelectedSeat}
-                  mentorName={enrollment?.mentor?.name || "Mentor"}
-                />
               </div>
             )}
 

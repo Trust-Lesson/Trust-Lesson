@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { Armchair, RotateCcw, Eye, CheckCircle2, Loader2 } from "lucide-react";
+import { Armchair, RotateCcw, CheckCircle2, Loader2, LayoutGrid, X } from "lucide-react";
 
 const TOTAL_SEATS = 18;
 
@@ -23,7 +23,6 @@ function createLabelSprite(text, { bg = "#4c1d95", border = "#ddd6fe", color = "
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Rounded pill
   const r = 34;
   const x = 14;
   const y = 18;
@@ -72,18 +71,19 @@ export default function Classroom3DSeatPicker({
 }) {
   const containerRef = useRef(null);
   const sceneRef = useRef(null);
-  const seatMeshesRef = useRef(new Map()); // seatNumber -> { meshes, materials, topPos }
-  const seatSpritesRef = useRef(new Map()); // seatNumber -> Sprite
+  const seatMeshesRef = useRef(new Map());
+  const seatSpritesRef = useRef(new Map());
   const cameraRef = useRef(null);
   const controlsRef = useRef(null);
 
   const [hoveredSeat, setHoveredSeat] = useState(null);
   const [modelLoaded, setModelLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [showSeatMap, setShowSeatMap] = useState(false);
 
   const occupiedSet = new Set(occupiedSeats.map((n) => Number(n)));
 
-  // Sync seat material colors + "BOOKED" floating sprites whenever selection or occupied seats change
+  // Cohesive chair colors matching warm wood & charcoal amphitheater
   useEffect(() => {
     const scene = sceneRef.current;
     seatMeshesRef.current.forEach((entry, seatNum) => {
@@ -94,25 +94,26 @@ export default function Classroom3DSeatPicker({
       entry.materials.forEach((mat) => {
         if (!mat || !mat.color) return;
         if (isOccupied) {
-          mat.color.setHex(0x475569);
+          mat.color.setHex(0x78716c);
           if (mat.emissive) {
             mat.emissive.setHex(0x000000);
             mat.emissiveIntensity = 0;
           }
         } else if (isSelected) {
-          mat.color.setHex(0xf5f3ff);
-          if (mat.emissive) {
-            mat.emissive.setHex(0x7c3aed);
-            mat.emissiveIntensity = 0.9;
-          }
-        } else if (isHovered) {
-          mat.color.setHex(0xc4b5fd);
+          mat.color.setHex(0x7c3aed);
           if (mat.emissive) {
             mat.emissive.setHex(0x6d28d9);
-            mat.emissiveIntensity = 0.45;
+            mat.emissiveIntensity = 0.55;
+          }
+        } else if (isHovered) {
+          mat.color.setHex(0x8b5cf6);
+          if (mat.emissive) {
+            mat.emissive.setHex(0x7c3aed);
+            mat.emissiveIntensity = 0.3;
           }
         } else {
-          mat.color.setHex(0x6d28d9);
+          // Deep charcoal leather matching reference amphitheater
+          mat.color.setHex(0x2b2d36);
           if (mat.emissive) {
             mat.emissive.setHex(0x000000);
             mat.emissiveIntensity = 0;
@@ -120,7 +121,6 @@ export default function Classroom3DSeatPicker({
         }
       });
 
-      // Remove existing sprite for this seat
       const prevSprite = seatSpritesRef.current.get(seatNum);
       if (prevSprite && scene) {
         scene.remove(prevSprite);
@@ -129,7 +129,6 @@ export default function Classroom3DSeatPicker({
         seatSpritesRef.current.delete(seatNum);
       }
 
-      // Add floating "BOOKED" badge above selected or occupied seat
       if (scene && entry.topPos && (isSelected || isOccupied)) {
         const sprite = isSelected
           ? createLabelSprite(`SEAT #${seatNum} · BOOKED`, {
@@ -140,14 +139,14 @@ export default function Classroom3DSeatPicker({
               scaleY: 0.42,
             })
           : createLabelSprite(`BOOKED #${seatNum}`, {
-              bg: "#334155",
-              border: "#cbd5e1",
-              color: "#f8fafc",
+              bg: "#44403c",
+              border: "#d6d3d1",
+              color: "#fafaf9",
               scaleX: 1.25,
               scaleY: 0.36,
             });
         if (sprite) {
-          sprite.position.set(entry.topPos.x, entry.topPos.y + 0.65, entry.topPos.z);
+          sprite.position.set(entry.topPos.x, entry.topPos.y + 0.68, entry.topPos.z);
           scene.add(sprite);
           seatSpritesRef.current.set(seatNum, sprite);
         }
@@ -173,7 +172,7 @@ export default function Classroom3DSeatPicker({
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isMobile,
-        alpha: true,
+        alpha: false,
         powerPreference: isMobile ? "low-power" : "high-performance",
       });
     } catch {
@@ -181,42 +180,50 @@ export default function Classroom3DSeatPicker({
       return;
     }
 
-    const width = container.clientWidth || 800;
-    const height = container.clientHeight || 500;
+    const width = container.clientWidth || window.innerWidth;
+    const height = container.clientHeight || window.innerHeight;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf5f3ff);
+    scene.background = new THREE.Color(0xf3eee7); // Warm architectural cream matching honey oak walls
+    scene.fog = new THREE.Fog(0xf3eee7, 16, 32);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 6.2, -9.2);
+    camera.position.set(0, 5.2, -8.0);
     cameraRef.current = camera;
 
+    // Restricted camera angles so user only views from curated angles inside the amphitheater
     controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.07;
-    controls.target.set(0, 1.0, 2.2);
-    controls.minDistance = 4;
-    controls.maxDistance = 17;
-    controls.maxPolarAngle = Math.PI / 2 - 0.05;
+    controls.dampingFactor = 0.08;
+    controls.enablePan = false;
+    controls.target.set(0, 1.35, 3.2);
+    controls.minDistance = 5.5;
+    controls.maxDistance = 12.2;
+    controls.minPolarAngle = Math.PI / 6;
+    controls.maxPolarAngle = Math.PI / 2 - 0.16;
+    controls.minAzimuthAngle = -Math.PI / 3.2;
+    controls.maxAzimuthAngle = Math.PI / 3.2;
     controls.update();
     controlsRef.current = controls;
 
-    // Warm amphitheater lighting
-    const hemi = new THREE.HemisphereLight(0xfff7ed, 0x3b2314, 1.25);
+    // Warm, balanced interior lighting
+    const hemi = new THREE.HemisphereLight(0xfffbeb, 0x5c3d24, 1.2);
     scene.add(hemi);
 
-    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.75);
-    dirLight.position.set(5, 10, -4);
-    scene.add(dirLight);
+    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.85);
+    keyLight.position.set(4, 9, -5);
+    scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xe9d5ff, 0.75);
-    fillLight.position.set(-6, 5, 6);
+    const fillLight = new THREE.DirectionalLight(0xf5f3ff, 0.65);
+    fillLight.position.set(-5, 4, 6);
     scene.add(fillLight);
 
     const loader = new GLTFLoader();
@@ -246,7 +253,7 @@ export default function Classroom3DSeatPicker({
             const seatNum = parseInt(match[1], 10);
             const clonedMat = child.material
               ? child.material.clone()
-              : new THREE.MeshStandardMaterial({ color: 0x6d28d9 });
+              : new THREE.MeshStandardMaterial({ color: 0x2b2d36 });
             child.material = clonedMat;
             child.userData.seatNumber = seatNum;
 
@@ -268,13 +275,12 @@ export default function Classroom3DSeatPicker({
         seatMeshesRef.current = map;
         scene.add(model);
 
-        // Add floating 3D Mentor Nameplate above mentor at front podium
         const mentorPos = mentorWorldPos || new THREE.Vector3(0, 1.5, 5.05);
         const mentorLabel = createLabelSprite(`Mentor: ${mentorName}`, {
-          bg: "#1e1b4b",
+          bg: "#292524",
           border: "#a78bfa",
           color: "#ffffff",
-          scaleX: 2.3,
+          scaleX: 2.35,
           scaleY: 0.52,
         });
         if (mentorLabel) {
@@ -339,8 +345,8 @@ export default function Classroom3DSeatPicker({
 
     const handleResize = () => {
       if (!container || !renderer) return;
-      const w = container.clientWidth || 800;
-      const h = container.clientHeight || 500;
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -376,145 +382,153 @@ export default function Classroom3DSeatPicker({
 
   const setCameraPreset = (preset) => {
     if (!cameraRef.current || !controlsRef.current) return;
-    if (preset === "front") {
-      cameraRef.current.position.set(0, 3.2, 5.2);
-      controlsRef.current.target.set(0, 0.8, -1.5);
+    if (preset === "left") {
+      cameraRef.current.position.set(-5.8, 4.6, -5.8);
+      controlsRef.current.target.set(0.5, 1.3, 3.0);
+    } else if (preset === "right") {
+      cameraRef.current.position.set(5.8, 4.6, -5.8);
+      controlsRef.current.target.set(-0.5, 1.3, 3.0);
     } else {
-      cameraRef.current.position.set(0, 6.2, -9.2);
-      controlsRef.current.target.set(0, 1.0, 2.2);
+      cameraRef.current.position.set(0, 5.2, -8.0);
+      controlsRef.current.target.set(0, 1.35, 3.2);
     }
     controlsRef.current.update();
   };
 
   return (
-    <div className={fullscreen ? "flex-1 flex flex-col min-h-0 gap-3" : "space-y-4"}>
-      {/* 3D Interactive Classroom Viewport */}
-      <div
-        className={`relative overflow-hidden border border-purple-200 bg-[#f5f3ff] shadow-xs ${
-          fullscreen ? "flex-1 rounded-2xl min-h-[320px]" : "rounded-2xl"
-        }`}
-      >
-        {/* Top Overlay Controls */}
-        <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none flex-wrap">
-          <div className="px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-md border border-purple-200 text-xs font-bold text-slate-900 shadow-xs pointer-events-auto flex items-center gap-2">
-            <Armchair size={14} className="text-purple-700" />
-            <span>
-              {selectedSeat
-                ? `Seat #${selectedSeat} · BOOKED`
-                : `Click any chair facing Mentor ${mentorName}`}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5 pointer-events-auto">
-            <button
-              type="button"
-              onClick={() => setCameraPreset("overview")}
-              className="px-2.5 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-purple-200 text-[11px] font-bold text-purple-800 shadow-xs flex items-center gap-1 cursor-pointer"
-            >
-              <RotateCcw size={12} />
-              <span>Overview</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setCameraPreset("front")}
-              className="px-2.5 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-purple-200 text-[11px] font-bold text-purple-800 shadow-xs flex items-center gap-1 cursor-pointer"
-            >
-              <Eye size={12} />
-              <span>Mentor View</span>
-            </button>
-          </div>
+    <div className={fullscreen ? "relative w-full h-full overflow-hidden bg-[#f3eee7]" : "relative w-full h-[520px] rounded-2xl overflow-hidden bg-[#f3eee7]"}>
+      {/* Full-Bleed 3D Canvas — Zero outer container */}
+      {loadError ? (
+        <img
+          src="/models/classroom-preview.png"
+          alt="3D Circular Classroom Preview"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      ) : (
+        <div className="absolute inset-0 w-full h-full">
+          {!modelLoaded && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#f3eee7] text-stone-800 text-xs font-bold">
+              <Loader2 size={22} className="animate-spin text-purple-700" />
+              <span>Loading 3D Wooden Amphitheater...</span>
+            </div>
+          )}
+          <div ref={containerRef} className="w-full h-full" />
         </div>
+      )}
 
-        {/* Canvas or Preview Fallback */}
-        {loadError ? (
-          <div className="relative h-full min-h-[300px] w-full">
-            <img
-              src="/models/classroom-preview.png"
-              alt="3D Circular Classroom Preview"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        ) : (
-          <div className={`relative w-full ${fullscreen ? "h-full min-h-[320px]" : "h-80 sm:h-96"}`}>
-            {!modelLoaded && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#f5f3ff] text-purple-800 text-xs font-bold">
-                <Loader2 size={20} className="animate-spin" />
-                <span>Loading 3D Wooden Amphitheater...</span>
-              </div>
-            )}
-            <div ref={containerRef} className="w-full h-full" />
-          </div>
-        )}
-
-        {/* Bottom Legend Bar */}
-        <div className="px-4 py-2 bg-white/95 border-t border-purple-100 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-700">
-          <div className="flex items-center gap-4 flex-wrap">
+      {/* Floating Bottom HUD (No heavy container bar) */}
+      <div className="absolute bottom-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        {/* Legend + Angle Presets */}
+        <div className="flex items-center gap-2 flex-wrap pointer-events-auto">
+          <div className="px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md shadow-sm flex items-center gap-3 text-[11px] font-semibold text-stone-700">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-purple-700 inline-block" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#2b2d36]" />
               Available
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-purple-100 border-2 border-purple-600 inline-block" />
-              Your Seat (Booked)
+              <span className="w-2.5 h-2.5 rounded-full bg-purple-700" />
+              Booked (You)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-slate-500 inline-block" />
+              <span className="w-2.5 h-2.5 rounded-full bg-stone-500" />
               Occupied
             </span>
           </div>
-          <span className="text-[10px] text-slate-500">
-            Drag to rotate · Scroll to zoom · Click chair to book
-          </span>
-        </div>
-      </div>
 
-      {/* Quick Seat Map Grid */}
-      <div className="p-3.5 rounded-2xl bg-white border border-purple-200 space-y-2 shrink-0 shadow-xs">
-        <div className="flex items-center justify-between text-xs text-slate-900">
-          <span className="font-bold">
-            Seats ({TOTAL_SEATS - occupiedSet.size} / {TOTAL_SEATS} Available)
-          </span>
-          {selectedSeat && (
-            <span className="inline-flex items-center gap-1 font-bold text-purple-700">
-              <CheckCircle2 size={13} />
-              Seat #{selectedSeat} Booked
+          <div className="hidden sm:flex items-center gap-1 px-1.5 py-1 rounded-full bg-white/90 backdrop-blur-md shadow-sm text-[11px] font-bold text-stone-700">
+            <button
+              type="button"
+              onClick={() => setCameraPreset("left")}
+              className="px-2.5 py-1 rounded-full hover:bg-purple-50 hover:text-purple-700 cursor-pointer"
+            >
+              Left
+            </button>
+            <button
+              type="button"
+              onClick={() => setCameraPreset("center")}
+              className="px-2.5 py-1 rounded-full hover:bg-purple-50 hover:text-purple-700 inline-flex items-center gap-1 cursor-pointer"
+            >
+              <RotateCcw size={11} />
+              Center
+            </button>
+            <button
+              type="button"
+              onClick={() => setCameraPreset("right")}
+              className="px-2.5 py-1 rounded-full hover:bg-purple-50 hover:text-purple-700 cursor-pointer"
+            >
+              Right
+            </button>
+          </div>
+        </div>
+
+        {/* Toggleable Seat Map Button (Mobile-friendly) */}
+        <div className="flex items-center gap-2 pointer-events-auto">
+          <div className="px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md shadow-sm text-[11px] font-bold text-stone-800 inline-flex items-center gap-1.5">
+            <Armchair size={13} className="text-purple-700" />
+            <span>
+              {selectedSeat ? `Seat #${selectedSeat} · BOOKED` : `${TOTAL_SEATS - occupiedSet.size} Open`}
             </span>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          {SEAT_ROWS.map((row) => (
-            <div key={row.label} className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] font-semibold text-slate-500 w-12 shrink-0">
-                {row.label}
-              </span>
-              <div className="flex flex-wrap gap-1">
-                {row.seats.map((seatNum) => {
-                  const isOccupied = occupiedSet.has(seatNum);
-                  const isSelected = Number(selectedSeat) === seatNum;
-                  return (
-                    <button
-                      key={seatNum}
-                      type="button"
-                      disabled={isOccupied}
-                      onClick={() => onSelectSeat && onSelectSeat(seatNum)}
-                      className={`min-w-[34px] min-h-[30px] px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all ${
-                        isOccupied
-                          ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed line-through"
-                          : isSelected
-                          ? "bg-purple-700 text-white border border-purple-700 shadow-xs cursor-pointer"
-                          : "bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 cursor-pointer"
-                      }`}
-                    >
-                      #{seatNum}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowSeatMap((v) => !v)}
+            className="px-3.5 py-1.5 rounded-full bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            {showSeatMap ? <X size={13} /> : <LayoutGrid size={13} />}
+            <span>{showSeatMap ? "Close Map" : "Seat Map"}</span>
+          </button>
         </div>
       </div>
+
+      {/* Collapsible Floating Seat Map Drawer */}
+      {showSeatMap && (
+        <div className="absolute bottom-16 right-4 left-4 sm:left-auto sm:w-96 z-30 p-4 rounded-2xl bg-white/95 backdrop-blur-xl shadow-xl border border-stone-200 space-y-2.5">
+          <div className="flex items-center justify-between text-xs text-stone-900">
+            <span className="font-bold">Quick Seat Map</span>
+            {selectedSeat && (
+              <span className="inline-flex items-center gap-1 font-bold text-purple-700">
+                <CheckCircle2 size={13} />
+                Seat #{selectedSeat}
+              </span>
+            )}
+          </div>
+          <div className="space-y-2">
+            {SEAT_ROWS.map((row) => (
+              <div key={row.label} className="flex items-center gap-2">
+                <span className="text-[10px] font-semibold text-stone-500 w-11 shrink-0">
+                  {row.label}
+                </span>
+                <div className="flex flex-wrap gap-1">
+                  {row.seats.map((seatNum) => {
+                    const isOccupied = occupiedSet.has(seatNum);
+                    const isSelected = Number(selectedSeat) === seatNum;
+                    return (
+                      <button
+                        key={seatNum}
+                        type="button"
+                        disabled={isOccupied}
+                        onClick={() => {
+                          if (onSelectSeat) onSelectSeat(seatNum);
+                          setShowSeatMap(false);
+                        }}
+                        className={`min-w-[34px] min-h-[30px] px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all ${
+                          isOccupied
+                            ? "bg-stone-100 text-stone-400 cursor-not-allowed line-through"
+                            : isSelected
+                            ? "bg-purple-700 text-white cursor-pointer"
+                            : "bg-stone-100 hover:bg-purple-100 text-stone-800 hover:text-purple-800 cursor-pointer"
+                        }`}
+                      >
+                        #{seatNum}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
